@@ -1,0 +1,21 @@
+{
+  "name": "forensic-contracts",
+  "displayName": "Forensic Contracts",
+  "version": "1.0.0",
+  "description": "Enforces 5-line @forensic-contract headers (@id, @origin, @invariant, @blast-radius, @golden-test), deterministic blast-radius cages, and character-by-character literal sourcePin verification on AI-generated code.",
+  "author": {
+    "name": "Javier Franco",
+    "url": "https://github.com/JavierFrancoLeal"
+  },
+  "homepage": "https://github.com/JavierFrancoLeal/forensic-contracts",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/JavierFrancoLeal/forensic-contracts.git"
+  },
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Audit this repository for @forensic-contract headers and verify every function obeys its declared @blast-radius cage",
+    "Generate a 5-line @forensic-contract header above each critical function in this module",
+    "Verify this cited quote against the original file using a literal character-by-character sourcePin check"
+  ]
+}

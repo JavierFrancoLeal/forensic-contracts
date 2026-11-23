@@ -1,0 +1,32 @@
+{
+  "name": "@franco/forensic-contracts",
+  "version": "1.0.0",
+  "description": "5-Line Forensic Code Contracts, Blast-Radius Cage Enforcer & Literal SourcePin Verifier for AI-Generated Code (CLI + MCP Server + Antigravity / Claude Code / Gemini CLI / DSH Plugin)",
+  "type": "module",
+  "main": "./src/core.mjs",
+  "bin": {
+    "forensic-contracts": "./src/cli.mjs",
+    "forensic-contracts-mcp": "./src/mcp-server.mjs"
+  },
+  "scripts": {
+    "test": "node --test test/forensic-contracts.test.mjs"
+  },
+  "keywords": [
+    "forensic-contracts",
+    "blast-radius",
+    "ai-code-audit",
+    "source-pin",
+    "mcp-server",
+    "agent-governance",
+    "deterministic-cage"
+  ],
+  "author": "Javier Franco Leal",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/JavierFrancoLeal/forensic-contracts.git"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
