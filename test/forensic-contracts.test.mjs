@@ -172,3 +172,25 @@ export function calc(base, rate) { return base * rate; }
   assert.deepEqual(contracts[0].missingFields, ["goldenTest"]);
   assert.match(contracts[0].invariant, /base \* rate/);
 });
+
+test("9. Hardening: function body extraction stops at brace boundary so adjacent functions never bleed into a pure contract", () => {
+  const code = `
+/**
+ * @forensic-contract
+ * @id FN-PURE-BOUNDARY
+ * @origin Hardening-Audit
+ * @invariant Pure helper must not inherit sibling function's network call
+ * @blast-radius pure, zero-network, no-fs, no-shell
+ * @golden-test double(4) -> 8
+ */
+export function double(x) {
+  return x * 2;
+}
+
+export async function siblingNetworkHelper(url) {
+  return fetch(url);
+}
+`;
+  const res = auditSourceText(code, "boundary.mjs");
+  assert.equal(res.findings.length, 0, "Sibling fetch() outside double() brace boundary must not trigger FORENSIC-CAGE-NETWORK");
+});

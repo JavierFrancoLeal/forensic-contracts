@@ -1,6 +1,6 @@
 {
   "name": "@franco/forensic-contracts",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "5-Line Forensic Code Contracts, Blast-Radius Cage Enforcer & Literal SourcePin Verifier for AI-Generated Code (CLI + MCP Server + Antigravity / Claude Code / Gemini CLI / DSH Plugin)",
   "type": "module",
   "main": "./src/core.mjs",

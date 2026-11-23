@@ -1,7 +1,7 @@
 {
   "name": "forensic-contracts",
   "displayName": "Forensic Contracts",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Enforces 5-line @forensic-contract headers (@id, @origin, @invariant, @blast-radius, @golden-test), deterministic blast-radius cages, and character-by-character literal sourcePin verification on AI-generated code.",
   "author": {
     "name": "Javier Franco",

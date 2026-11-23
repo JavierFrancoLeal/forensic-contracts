@@ -251,28 +251,76 @@ export function parseForensicContracts(code, filePath = "<memory>") {
 }
 
 /**
- * Extract the function signature name and body immediately following a contract comment.
+ * Extract the function signature name and body immediately following a contract comment,
+ * stopping cleanly at the end of the function block (brace balance for JS/TS or top-level def/class for Python)
+ * or at the next @forensic-contract header so adjacent functions never bleed into the cage check.
  */
 function extractFollowingFunctionBody(afterText, remainingLines) {
-  const maxLines = Math.min(remainingLines.length, 80);
+  const maxLines = Math.min(remainingLines.length, 240);
   const windowLines = remainingLines.slice(0, maxLines);
   const windowText = windowLines.join("\n");
+
+  const nextContractIdx = windowText.search(/@(?:fanal-)?forensic-contract\b/i);
+  const preContract = nextContractIdx > 0 ? windowText.slice(0, nextContractIdx) : windowText;
 
   // Detect function name (JS/TS function foo, const foo =, export function foo, or Python def foo)
   let functionName = "anonymous";
   const fnMatch =
-    windowText.match(/\b(?:export\s+)?(?:async\s+)?function\s+([A-Za-z_$][A-Za-z0-9_$]*)/) ||
-    windowText.match(/\b(?:export\s+)?(?:const|let|var)\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*=/) ||
-    windowText.match(/\bdef\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(/);
+    preContract.match(/\b(?:export\s+)?(?:async\s+)?function\s+([A-Za-z_$][A-Za-z0-9_$]*)/) ||
+    preContract.match(/\b(?:export\s+)?(?:const|let|var)\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*=/) ||
+    preContract.match(/\bdef\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(/);
   if (fnMatch && fnMatch[1]) {
     functionName = fnMatch[1];
   }
 
-  // Stop at the next forensic contract if one appears inside the window
-  const nextContractIdx = windowText.search(/@(?:fanal-)?forensic-contract\b/i);
-  const bounded = nextContractIdx > 0 ? windowText.slice(0, nextContractIdx) : windowText;
+  // Strip comments/strings preserving positions so brace balancing or Python indentation is exact
+  const stripped = stripCodeComments(preContract);
+  const isPythonDef = /^\s*(?:async\s+)?def\s+[A-Za-z_]/m.test(stripped);
 
-  return { functionName, bodyText: bounded };
+  if (isPythonDef) {
+    const pyLines = preContract.split("\n");
+    let defLineIdx = -1;
+    let baseIndent = 0;
+    for (let i = 0; i < pyLines.length; i++) {
+      const m = pyLines[i].match(/^(\s*)(?:async\s+)?def\s+[A-Za-z_]/);
+      if (m) {
+        defLineIdx = i;
+        baseIndent = m[1].length;
+        break;
+      }
+    }
+    if (defLineIdx !== -1) {
+      let endIdx = pyLines.length;
+      for (let i = defLineIdx + 1; i < pyLines.length; i++) {
+        const line = pyLines[i];
+        if (!line.trim() || line.trim().startsWith("#")) continue;
+        const indent = (line.match(/^(\s*)/) || ["", ""])[1].length;
+        if (indent <= baseIndent && /^(?:async\s+def|def|class|@)\b/.test(line.trim())) {
+          endIdx = i;
+          break;
+        }
+      }
+      return { functionName, bodyText: pyLines.slice(0, endIdx).join("\n") };
+    }
+  }
+
+  // JS/TS brace-balanced extraction: once the function's opening '{' is entered, stop when depth returns to 0
+  let depth = 0;
+  let seenOpenBrace = false;
+  for (let i = 0; i < stripped.length; i++) {
+    const ch = stripped[i];
+    if (ch === "{") {
+      depth += 1;
+      seenOpenBrace = true;
+    } else if (ch === "}" && seenOpenBrace) {
+      depth -= 1;
+      if (depth === 0) {
+        return { functionName, bodyText: preContract.slice(0, i + 1) };
+      }
+    }
+  }
+
+  return { functionName, bodyText: preContract };
 }
 
 /**
