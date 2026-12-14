@@ -60,6 +60,30 @@ Exposed MCP tools:
 
 ---
 
+## Support Matrix (Field-Verified Only)
+
+| Environment | Verification Tier | Notes |
+| :--- | :--- | :--- |
+| **Google Antigravity (Gemini), OpenAI Codex CLI, DeepSeek Harness (DSH)** | **Battle-Tested in Daily Production** | Used via CLI (`scan`, `source-pin`) and `MCP stdio` on JS/TS and Python repositories. |
+| **Node.js `>= 18` CLI** | **Battle-Tested in Daily Production** | Zero external dependencies (`npm test` `9/9` PASS, `0` LLM tokens). |
+| **Claude Code / Cursor / Gemini CLI & Other MCP Hosts** | **Experimental / Untested in Live Production** | Standard stdio MCP server (`src/mcp-server.mjs`); not run daily by the maintainer. |
+
+---
+
+## Field Evidence (Real Bugs Caught & Measured Savings)
+
+- **Bounded Function-Body Extraction (`208cddf`, `v1.0.1`):** Early line-window scanning could leak across adjacent functions and trigger false positives; `v1.0.1` bounded extraction strictly at JS/TS brace and Python `def` boundaries and added strict `parseBool` CLI coercion.
+- **Deterministic Enforcement (`0` LLM tokens):** Mechanically blocks `pure` / `zero-network` / `no-fs` / `no-shell` cage escapes (`FORENSIC-CAGE-*`, exit `2`) and AI quote paraphrasing (`RED_PARAPHRASE`, exit `2`). Reproduce locally with `npm test` (`9/9` PASS) and `node src/cli.mjs scan src/`.
+
+---
+
+## When to Use This Tool
+
+- **Use `forensic-contracts` standalone** when you want executable 5-line `@blast-radius` cages on critical functions and character-by-character literal quote verification (`sourcePin`).
+- **Use [`agent-governor`](https://github.com/JavierFrancoLeal/agent-governor)** if you want `forensic-contracts` run automatically inside `agent-governor check` (alongside `casebook`, `contrast-guard`, and optional `governed-browser` audit-chain verification), while also having `red-first` and the 3-brain coordinator (`brain`) available in the same CLI.
+
+---
+
 ## Technical Essay
 
 Read the full engineering rationale in [**Code Archaeology for AI-Written Software: Why Comments Must Become Executable Cages**](docs/ESSAY_CODE_ARCHAEOLOGY_AND_BLAST_RADIUS_CAGES.md).
